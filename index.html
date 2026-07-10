@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#10b981">
+  <meta name="description" content="Smart Eco-Tourism Bin - Scan, Recycle, Earn Rewards">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Smart Eco-Tourism Bin</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .section { opacity: 0; transform: translateY(20px); transition: opacity 0.4s ease, transform 0.4s ease; }
+    .section.active { opacity: 1; transform: translateY(0); }
+    .section.hidden { display: none; }
+    .nav-btn.active { color: #059669; }
+    .nav-btn.active i { transform: scale(1.1); }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .reward-card { animation: fadeInUp 0.5s ease forwards; }
+    .reward-card:nth-child(1) { animation-delay: 0.1s; }
+    .reward-card:nth-child(2) { animation-delay: 0.2s; }
+    .reward-card:nth-child(3) { animation-delay: 0.3s; }
+    .reward-card:nth-child(4) { animation-delay: 0.4s; }
+    .reward-card:nth-child(5) { animation-delay: 0.5s; }
+    .reward-card:nth-child(6) { animation-delay: 0.6s; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+
+<body class="bg-gray-50 font-sans">
+  <div class="fixed top-4 right-4 z-50">
+    <button id="lang-toggle" class="bg-white/90 backdrop-blur-sm shadow-lg rounded-full px-4 py-2 text-sm font-semibold text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition-all">
+      <span id="lang-text">AR</span>
+    </button>
+  </div>
+
+  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200 z-40 md:top-0 md:bottom-auto md:border-t-0 md:border-b">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex justify-around md:justify-center md:gap-8 py-2 md:py-4">
+        <button onclick="showSection('home')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-emerald-600 transition-colors active" data-section="home">
+          <i class="fas fa-home text-xl"></i>
+          <span class="text-xs font-medium" data-en="Home" data-ar="الرئيسية">Home</span>
+        </button>
+        <button onclick="showSection('dashboard')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-emerald-600 transition-colors" data-section="dashboard">
+          <i class="fas fa-chart-pie text-xl"></i>
+          <span class="text-xs font-medium" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</span>
+        </button>
+        <button onclick="showSection('rewards')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-emerald-600 transition-colors" data-section="rewards">
+          <i class="fas fa-gift text-xl"></i>
+          <span class="text-xs font-medium" data-en="Rewards" data-ar="المكافآت">Rewards</span>
+        </button>
+        <button onclick="showSection('impact')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-emerald-600 transition-colors" data-section="impact">
+          <i class="fas fa-leaf text-xl"></i>
+          <span class="text-xs font-medium" data-en="Impact" data-ar="التأثير">Impact</span>
+        </button>
+        <button onclick="showSection('map')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-emerald-600 transition-colors" data-section="map">
+          <i class="fas fa-map-marker-alt text-xl"></i>
+          <span class="text-xs font-medium" data-en="Map" data-ar="الخريطة">Map</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pb-20 md:pt-20 md:pb-0">
+    <section id="home" class="section active">
+      <div class="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700"></div>
+        <div class="absolute inset-0 opacity-20">
+          <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M0,50 Q25,30 50,50 T100,50 L100,100 L0,100 Z" fill="white" opacity="0.1"/>
+            <path d="M0,70 Q25,50 50,70 T100,70 L100,100 L0,100 Z" fill="white" opacity="0.05"/>
+          </svg>
+        </div>
+        <div class="relative z-10 text-center px-6 max-w-2xl mx-auto">
+          <div class="mb-6 inline-block">
+            <div class="w-24 h-24 mx-auto bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mb-4 border-2 border-white/30">
+              <i class="fas fa-recycle text-4xl text-white"></i>
+            </div>
+          </div>
+          <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 leading-tight" data-en="Smart Eco-Tourism" data-ar="السياحة البيئية الذكية">Smart Eco-Tourism</h1>
+          <p class="text-lg md:text-xl text-emerald-100 mb-8" data-en="Scan, Recycle, Earn Rewards — Make Every Journey Green" data-ar="امسح، أعد التدوير، اكسب مكافآت — اجعل كل رحلة خضراء">Scan, Recycle, Earn Rewards — Make Every Journey Green</p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button onclick="showSection('dashboard')" class="bg-white text-emerald-700 px-8 py-4 rounded-full font-bold text-lg shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
+              <i class="fas fa-qrcode mr-2"></i>
+              <span data-en="Scan QR Code" data-ar="امسح رمز QR">Scan QR Code</span>
+            </button>
+            <button onclick="showSection('rewards')" class="bg-emerald-500/30 backdrop-blur-sm text-white border-2 border-white/40 px-8 py-4 rounded-full font-bold text-lg hover:bg-emerald-500/50 transition-all">
+              <i class="fas fa-gift mr-2"></i>
+              <span data-en="View Rewards" data-ar="عرض المكافآت">View Rewards</span>
+            </button>
+          </div>
+          <div class="mt-12 grid grid-cols-3 gap-4 text-white/80">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4">
+              <div class="text-2xl font-bold" id="hero-stat-1">2.4K</div>
+              <div class="text-sm" data-en="Active Users" data-ar="مستخدم نشط">Active Users</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4">
+              <div class="text-2xl font-bold" id="hero-stat-2">15K</div>
+              <div class="text-sm" data-en="Items Recycled" data-ar="عنصر تم تدويره">Items Recycled</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4">
+              <div class="text-2xl font-bold" id="hero-stat-3">8.5T</div>
+              <div class="text-sm" data-en="CO₂ Saved" data-ar="طن CO₂ تم توفيره">CO₂ Saved</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-6 py-16">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-12" data-en="How It Works" data-ar="كيف يعمل">How It Works</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="bg-white rounded-3xl p-8 shadow-lg hover:shadow-xl transition-shadow text-center group">
+            <div class="w-20 h-20 mx-auto bg-emerald-100 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <i class="fas fa-qrcode text-3xl text-emerald-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-3" data-en="Scan" data-ar="امسح">Scan</h3>
+            <p class="text-gray-600" data-en="Scan the QR code on the smart recycling bin at any tourist attraction" data-ar="امسح رمز QR على سلة إعادة التدوير الذكية في أي معلم سياحي">Scan the QR code on the smart recycling bin at any tourist attraction</p>
+          </div>
+          <div class="bg-white rounded-3xl p-8 shadow-lg hover:shadow-xl transition-shadow text-center group">
+            <div class="w-20 h-20 mx-auto bg-teal-100 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <i class="fas fa-recycle text-3xl text-teal-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-3" data-en="Recycle" data-ar="أعد التدوير">Recycle</h3>
+            <p class="text-gray-600" data-en="Deposit your recyclable items and let AI classify them automatically" data-ar="ضع عناصرك القابلة لإعادة التدوير ودع الذكاء الاصطناعي يصنفها تلقائياً">Deposit your recyclable items and let AI classify them automatically</p>
+          </div>
+          <div class="bg-white rounded-3xl p-8 shadow-lg hover:shadow-xl transition-shadow text-center group">
+            <div class="w-20 h-20 mx-auto bg-cyan-100 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <i class="fas fa-coins text-3xl text-cyan-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-3" data-en="Earn" data-ar="اكسب">Earn</h3>
+            <p class="text-gray-600" data-en="Collect Green Points and redeem them for exclusive tourist rewards" data-ar="اجمع النقاط الخضراء واستبدلها بمكافآت سياحية حصرية">Collect Green Points and redeem them for exclusive tourist rewards</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard" class="section hidden">
+      <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-8 text-white mb-8 shadow-xl">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-2xl font-bold mb-1" data-en="Welcome back, Eco Traveler!" data-ar="أهلاً بك، مسافر بيئي!">Welcome back, Eco Traveler!</h2>
+              <p class="text-emerald-100" data-en="Your green journey continues..." data-ar="رحلتك الخضراء تستمر...">Your green journey continues...</p>
+            </div>
+            <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+              <i class="fas fa-user text-2xl"></i>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center">
+              <div class="text-3xl font-bold" id="user-points">1,250</div>
+              <div class="text-sm text-emerald-100" data-en="Green Points" data-ar="نقطة خضراء">Green Points</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center">
+              <div class="text-3xl font-bold" id="user-level">Gold</div>
+              <div class="text-sm text-emerald-100" data-en="Level" data-ar="المستوى">Level</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center">
+              <div class="text-3xl font-bold" id="user-recycled">47</div>
+              <div class="text-sm text-emerald-100" data-en="Items Recycled" data-ar="عنصر تم تدويره">Items Recycled</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center">
+              <div class="text-3xl font-bold" id="user-streak">12</div>
+              <div class="text-sm text-emerald-100" data-en="Day Streak" data-ar="يوم متتالي">Day Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-lg p-6 mb-8">
+          <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fas fa-history text-emerald-600"></i>
+            <span data-en="Recent Activity" data-ar="النشاط الأخير">Recent Activity</span>
+          </h3>
+          <div class="space-y-4" id="activity-list">
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
+              <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-bottle-water text-emerald-600"></i></div>
+              <div class="flex-1">
+                <div class="font-semibold text-gray-800" data-en="Plastic Bottle" data-ar="زجاجة بلاستيك">Plastic Bottle</div>
+                <div class="text-sm text-gray-500">Pyramids of Giza • 2 hours ago</div>
+              </div>
+              <div class="text-emerald-600 font-bold">+15 pts</div>
+            </div>
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
+              <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-newspaper text-amber-600"></i></div>
+              <div class="flex-1">
+                <div class="font-semibold text-gray-800" data-en="Newspaper" data-ar="جريدة">Newspaper</div>
+                <div class="text-sm text-gray-500">Egyptian Museum • Yesterday</div>
+              </div>
+              <div class="text-emerald-600 font-bold">+10 pts</div>
+            </div>
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
+              <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-wine-bottle text-blue-600"></i></div>
+              <div class="flex-1">
+                <div class="font-semibold text-gray-800" data-en="Glass Bottle" data-ar="زجاجة زجاج">Glass Bottle</div>
+                <div class="text-sm text-gray-500">Khan El-Khalili • 2 days ago</div>
+              </div>
+              <div class="text-emerald-600 font-bold">+20 pts</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+          <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fas fa-trophy text-amber-500"></i>
+            <span data-en="Level Progress" data-ar="تقدم المستوى">Level Progress</span>
+          </h3>
+          <div class="flex items-center gap-4 mb-2">
+            <span class="text-sm font-semibold text-gray-600">Silver</span>
+            <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-gray-400 via-amber-400 to-amber-500 rounded-full" style="width: 75%"></div>
+            </div>
+            <span class="text-sm font-semibold text-amber-600">Gold</span>
+          </div>
+          <p class="text-sm text-gray-500 text-center" data-en="750 / 1000 points to next level" data-ar="750 / 1000 نقطة للمستوى التالي">750 / 1000 points to next level</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="rewards" class="section hidden">
+      <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-gray-800 mb-2" data-en="Rewards Catalog" data-ar="كتالوج المكافآت">Rewards Catalog</h2>
+          <p class="text-gray-600" data-en="Redeem your Green Points for amazing tourist experiences" data-ar="استبدل نقاطك الخضراء بتجارب سياحية رائعة">Redeem your Green Points for amazing tourist experiences</p>
+        </div>
+
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 text-white mb-8 shadow-xl">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-emerald-100 text-sm mb-1" data-en="Your Balance" data-ar="رصيدك">Your Balance</div>
+              <div class="text-4xl font-bold">1,250 <span class="text-lg font-normal" data-en="Green Points" data-ar="نقطة خضراء">Green Points</span></div>
+            </div>
+            <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center"><i class="fas fa-coins text-3xl"></i></div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+          <button class="filter-btn active bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-semibold whitespace-nowrap" data-filter="all"><span data-en="All Rewards" data-ar="جميع المكافآت">All Rewards</span></button>
+          <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-gray-300 transition-colors" data-filter="attraction"><span data-en="Attractions" data-ar="مزارات">Attractions</span></button>
+          <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-gray-300 transition-colors" data-filter="food"><span data-en="Food & Drink" data-ar="طعام وشراب">Food & Drink</span></button>
+          <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-gray-300 transition-colors" data-filter="souvenir"><span data-en="Souvenirs" data-ar="هدايا تذكارية">Souvenirs</span></button>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="rewards-grid">
+          <div class="reward-card bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl transition-all group" data-category="attraction">
+            <div class="h-48 bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center relative overflow-hidden">
+              <i class="fas fa-landmark text-6xl text-white/30 absolute"></i>
+              <div class="relative z-10 text-center text-white"><i class="fas fa-ticket text-4xl mb-2"></i><div class="font-bold text-lg">Pyramids Entry</div></div>
+              <div class="absolute top-4 right-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-bold text-white">-30%</div>
+            </div>
+            <div class="p-6">
+              <h3 class="font-bold text-gray-800 mb-2" data-en="Pyramids of Giza Ticket" data-ar="تذكرة أهرامات الجيزة">Pyramids of Giza Ticket</h3>
+              <p class="text-sm text-gray-600 mb-4" data-en="Skip-the-line entry to the Great Pyramids" data-ar="دخول بدون انتظار إلى الأهرامات العظيمة">Skip-the-line entry to the Great Pyramids</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1 text-emerald-600 font-bold"><i class="fas fa-coins"></i><span>500 pts</span></div>
+                <button class="redeem-btn bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors" data-en="Redeem" data-ar="استبدال">Redeem</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="reward-card bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl transition-all group" data-category="food">
+            <div class="h-48 bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center relative overflow-hidden">
+              <i class="fas fa-mug-hot text-6xl text-white/30 absolute"></i>
+              <div class="relative z-10 text-center text-white"><i class="fas fa-coffee text-4xl mb-2"></i><div class="font-bold text-lg">Free Coffee</div></div>
+            </div>
+            <div class="p-6">
+              <h3 class="font-bold text-gray-800 mb-2" data-en="Traditional Egyptian Coffee" data-ar="قهوة مصرية تقليدية">Traditional Egyptian Coffee</h3>
+              <p class="text-sm text-gray-600 mb-4" data-en="Authentic Turkish coffee at Khan El-Khalili" data-ar="قهوة تركية أصيلة في خان الخليلي">Authentic Turkish coffee at Khan El-Khalili</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1 text-emerald-600 font-bold"><i class="fas fa-coins"></i><span>150 pts</span></div>
+                <button class="redeem-btn bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors" data-en="Redeem" data-ar="استبدال">Redeem</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="reward-card bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl transition-all group" data-category="souvenir">
+            <div class="h-48 bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center relative overflow-hidden">
+              <i class="fas fa-gift text-6xl text-white/30 absolute"></i>
+              <div class="relative z-10 text-center text-white"><i class="fas fa-shopping-bag text-4xl mb-2"></i><div class="font-bold text-lg">Souvenir Bag</div></div>
+              <div class="absolute top-4 right-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-bold text-white">-20%</div>
+            </div>
+            <div class="p-6">
+              <h3 class="font-bold text-gray-800 mb-2" data-en="Eco-Friendly Tote Bag" data-ar="حقيبة صديقة للبيئة">Eco-Friendly Tote Bag</h3>
+              <p class="text-sm text-gray-600 mb-4" data-en="Handmade from recycled materials" data-ar="مصنوعة يدوياً من مواد معاد تدويرها">Handmade from recycled materials</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1 text-emerald-600 font-bold"><i class="fas fa-coins"></i><span>300 pts</span></div>
+                <button class="redeem-btn bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors" data-en="Redeem" data-ar="استبدال">Redeem</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="reward-card bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl transition-all group" data-category="attraction">
+            <div class="h-48 bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center relative overflow-hidden">
+              <i class="fas fa-water text-6xl text-white/30 absolute"></i>
+              <div class="relative z-10 text-center text-white"><i class="fas fa-ship text-4xl mb-2"></i><div class="font-bold text-lg">Nile Cruise</div></div>
+            </div>
+            <div class="p-6">
+              <h3 class="font-bold text-gray-800 mb-2" data-en="Nile River Cruise" data-ar="رحلة نيلية">Nile River Cruise</h3>
+              <p class="text-sm text-gray-600 mb-4" data-en="1-hour sunset cruise with dinner" data-ar="رحلة غروب لمدة ساعة مع العشاء">1-hour sunset cruise with dinner</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1 text-emerald-600 font-bold"><i class="fas fa-coins"></i><span>800 pts</span></div>
+                <button class="redeem-btn bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors" data-en="Redeem" data-ar="استبدال">Redeem</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="reward-card bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl transition-all group" data-category="food">
+            <div class="h-48 bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center relative overflow-hidden">
+              <i class="fas fa-utensils text-6xl text-white/30 absolute"></i>
+              <div class="relative z-10 text-center text-white"><i class="fas fa-burger text-4xl mb-2"></i><div class="font-bold text-lg">Local Meal</div></div>
+            </div>
+            <div class="p-6">
+              <h3 class="font-bold text-gray-800 mb-2" data-en="Authentic Koshary Meal" data-ar="وجبة كشري أصيلة">Authentic Koshary Meal</h3>
+              <p class="text-sm text-gray-600 mb-4" data-en="Traditional Egyptian dish at a local restaurant" data-ar="طبق مصري تقليدي في مطعم محلي">Traditional Egyptian dish at a local restaurant</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1 text-emerald-600 font-bold"><i class="fas fa-coins"></i><span>250 pts</span></div>
+                <button class="redeem-btn bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors" data-en="Redeem" data-ar="استبدال">Redeem</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="reward-card bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl transition-all group" data-category="souvenir">
+            <div class="h-48 bg-gradient-to-br from-amber-600 to-yellow-700 flex items-center justify-center relative overflow-hidden">
+              <i class="fas fa-gem text-6xl text-white/30 absolute"></i>
+              <div class="relative z-10 text-center text-white"><i class="fas fa-ring text-4xl mb-2"></i><div class="font-bold text-lg">Papyrus Art</div></div>
+            </div>
+            <div class="p-6">
+              <h3 class="font-bold text-gray-800 mb-2" data-en="Hand-Painted Papyrus" data-ar="بردي مرسوم باليد">Hand-Painted Papyrus</h3>
+              <p class="text-sm text-gray-600 mb-4" data-en="Authentic Egyptian papyrus painting" data-ar="لوحة بردي مصرية أصيلة">Authentic Egyptian papyrus painting</p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1 text-emerald-600 font-bold"><i class="fas fa-coins"></i><span>600 pts</span></div>
+                <button class="redeem-btn bg-emerald-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors" data-en="Redeem" data-ar="استبدال">Redeem</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="impact" class="section hidden">
+      <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-gray-800 mb-2" data-en="Your Environmental Impact" data-ar="تأثيرك البيئي">Your Environmental Impact</h2>
+          <p class="text-gray-600" data-en="See how your actions are making a difference" data-ar="شاهد كيف تُحدث أفعالك فرقاً">See how your actions are making a difference</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div class="bg-white rounded-3xl p-6 shadow-lg text-center">
+            <div class="w-16 h-16 mx-auto bg-emerald-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-weight-hanging text-2xl text-emerald-600"></i></div>
+            <div class="text-3xl font-bold text-gray-800" id="impact-plastic">12.5</div>
+            <div class="text-sm text-gray-600" data-en="kg Plastic Recycled" data-ar="كجم بلاستيك تم تدويره">kg Plastic Recycled</div>
+          </div>
+          <div class="bg-white rounded-3xl p-6 shadow-lg text-center">
+            <div class="w-16 h-16 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-bolt text-2xl text-blue-600"></i></div>
+            <div class="text-3xl font-bold text-gray-800" id="impact-energy">45</div>
+            <div class="text-sm text-gray-600" data-en="kWh Energy Saved" data-ar="كيلوواط ساعة طاقة تم توفيرها">kWh Energy Saved</div>
+          </div>
+          <div class="bg-white rounded-3xl p-6 shadow-lg text-center">
+            <div class="w-16 h-16 mx-auto bg-teal-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-tree text-2xl text-teal-600"></i></div>
+            <div class="text-3xl font-bold text-gray-800" id="impact-trees">3</div>
+            <div class="text-sm text-gray-600" data-en="Trees Equivalent" data-ar="أشجار معادلة">Trees Equivalent</div>
+          </div>
+          <div class="bg-white rounded-3xl p-6 shadow-lg text-center">
+            <div class="w-16 h-16 mx-auto bg-cyan-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-cloud text-2xl text-cyan-600"></i></div>
+            <div class="text-3xl font-bold text-gray-800" id="impact-co2">28.3</div>
+            <div class="text-sm text-gray-600" data-en="kg CO₂ Prevented" data-ar="كجم CO₂ تم منعه">kg CO₂ Prevented</div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+          <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4" data-en="Weekly Recycling Activity" data-ar="نشاط إعادة التدوير الأسبوعي">Weekly Recycling Activity</h3>
+            <canvas id="weeklyChart" height="200"></canvas>
+          </div>
+          <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4" data-en="Material Breakdown" data-ar="تفصيل المواد">Material Breakdown</h3>
+            <canvas id="materialChart" height="200"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-8 text-white shadow-xl">
+          <h3 class="text-2xl font-bold mb-6 text-center" data-en="Community Impact" data-ar="تأثير المجتمع">Community Impact</h3>
+          <div class="grid grid-cols-3 gap-4 text-center">
+            <div><div class="text-4xl font-bold" id="community-users">2,847</div><div class="text-emerald-100" data-en="Eco Travelers" data-ar="مسافر بيئي">Eco Travelers</div></div>
+            <div><div class="text-4xl font-bold" id="community-items">45,231</div><div class="text-emerald-100" data-en="Items Recycled" data-ar="عنصر تم تدويره">Items Recycled</div></div>
+            <div><div class="text-4xl font-bold" id="community-co2">156.8</div><div class="text-emerald-100" data-en="Tons CO₂ Saved" data-ar="طن CO₂ تم توفيره">Tons CO₂ Saved</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="map" class="section hidden">
+      <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-gray-800 mb-2" data-en="Smart Bin Locations" data-ar="مواقع السلال الذكية">Smart Bin Locations</h2>
+          <p class="text-gray-600" data-en="Find the nearest smart recycling bin" data-ar="اعثر على أقرب سلة إعادة تدوير ذكية">Find the nearest smart recycling bin</p>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-lg overflow-hidden mb-8">
+          <div id="map-container" class="h-[400px] md:h-[500px] w-full bg-gray-100 relative">
+            <div class="absolute inset-0 flex items-center justify-center bg-emerald-50">
+              <div class="text-center">
+                <i class="fas fa-map-marked-alt text-6xl text-emerald-300 mb-4"></i>
+                <p class="text-gray-500" data-en="Interactive Map Loading..." data-ar="جاري تحميل الخريطة التفاعلية...">Interactive Map Loading...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+          <h3 class="text-xl font-bold text-gray-800 mb-4" data-en="Nearby Bins" data-ar="سلال قريبة">Nearby Bins</h3>
+          <div class="space-y-4" id="bins-list">
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl hover:bg-emerald-50 transition-colors cursor-pointer">
+              <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-recycle text-emerald-600"></i></div>
+              <div class="flex-1">
+                <div class="font-semibold text-gray-800" data-en="Pyramids of Giza" data-ar="أهرامات الجيزة">Pyramids of Giza</div>
+                <div class="text-sm text-gray-500">0.3 km • <span class="text-emerald-600">Available</span></div>
+              </div>
+              <button class="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors"><i class="fas fa-directions"></i></button>
+            </div>
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl hover:bg-emerald-50 transition-colors cursor-pointer">
+              <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-recycle text-emerald-600"></i></div>
+              <div class="flex-1">
+                <div class="font-semibold text-gray-800" data-en="Egyptian Museum" data-ar="المتحف المصري">Egyptian Museum</div>
+                <div class="text-sm text-gray-500">1.2 km • <span class="text-emerald-600">Available</span></div>
+              </div>
+              <button class="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors"><i class="fas fa-directions"></i></button>
+            </div>
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl hover:bg-emerald-50 transition-colors cursor-pointer">
+              <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-recycle text-amber-600"></i></div>
+              <div class="flex-1">
+                <div class="font-semibold text-gray-800" data-en="Khan El-Khalili" data-ar="خان الخليلي">Khan El-Khalili</div>
+                <div class="text-sm text-gray-500">2.5 km • <span class="text-amber-600">Almost Full</span></div>
+              </div>
+              <button class="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors"><i class="fas fa-directions"></i></button>
+            </div>
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl hover:bg-emerald-50 transition-colors cursor-pointer">
+              <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-recycle text-emerald-600"></i></div>
+              <div class="flex-1">
+                <div class="font-semibold text-gray-800" data-en="Cairo Tower" data-ar="برج القاهرة">Cairo Tower</div>
+                <div class="text-sm text-gray-500">3.8 km • <span class="text-emerald-600">Available</span></div>
+              </div>
+              <button class="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors"><i class="fas fa-directions"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="redeem-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="redeem-modal-content">
+      <div class="text-center">
+        <div class="w-20 h-20 mx-auto bg-emerald-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-check-circle text-4xl text-emerald-600"></i></div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2" data-en="Reward Redeemed!" data-ar="تم استبدال المكافأة!">Reward Redeemed!</h3>
+        <p class="text-gray-600 mb-6" data-en="Show this QR code at the location to claim your reward" data-ar="أظهر رمز QR هذا في الموقع للحصول على مكافأتك">Show this QR code at the location to claim your reward</p>
+        <div class="bg-gray-100 rounded-2xl p-6 mb-6">
+          <div class="w-32 h-32 mx-auto bg-white rounded-xl flex items-center justify-center border-2 border-dashed border-gray-300"><i class="fas fa-qrcode text-6xl text-gray-400"></i></div>
+          <div class="mt-4 text-sm font-mono text-gray-500">REW-2024-78432</div>
+        </div>
+        <button onclick="closeRedeemModal()" class="bg-emerald-600 text-white px-8 py-3 rounded-full font-bold hover:bg-emerald-700 transition-colors w-full" data-en="Done" data-ar="تم">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let currentLang = 'en';
+    document.getElementById('lang-toggle').addEventListener('click', function() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.getElementById('lang-text').textContent = currentLang === 'en' ? 'AR' : 'EN';
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-en][data-ar]').forEach(el => { el.textContent = el.getAttribute('data-' + currentLang); });
+    });
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(s => { s.classList.add('hidden'); s.classList.remove('active'); });
+      const target = document.getElementById(sectionId);
+      if (target) { target.classList.remove('hidden'); setTimeout(() => target.classList.add('active'), 50); }
+      document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('active'); if (btn.dataset.section === sectionId) btn.classList.add('active'); });
+      if (sectionId === 'impact') setTimeout(initCharts, 100);
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const filter = this.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('active', 'bg-emerald-600', 'text-white'); b.classList.add('bg-gray-200', 'text-gray-700'); });
+        this.classList.remove('bg-gray-200', 'text-gray-700'); this.classList.add('active', 'bg-emerald-600', 'text-white');
+        document.querySelectorAll('.reward-card').forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) { card.style.display = 'block'; setTimeout(() => card.style.opacity = '1', 50); }
+          else { card.style.opacity = '0'; setTimeout(() => card.style.display = 'none', 300); }
+        });
+      });
+    });
+
+    document.querySelectorAll('.redeem-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const modal = document.getElementById('redeem-modal');
+        const content = document.getElementById('redeem-modal-content');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100'); }, 50);
+      });
+    });
+
+    function closeRedeemModal() {
+      const modal = document.getElementById('redeem-modal');
+      const content = document.getElementById('redeem-modal-content');
+      content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
+    }
+
+    document.getElementById('redeem-modal').addEventListener('click', function(e) { if (e.target === this) closeRedeemModal(); });
+
+    let chartsInitialized = false;
+    function initCharts() {
+      if (chartsInitialized) return; chartsInitialized = true;
+      const wctx = document.getElementById('weeklyChart');
+      if (wctx && typeof Chart !== 'undefined') {
+        new Chart(wctx, { type: 'bar', data: { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets: [{ label: 'Items', data: [5,8,12,6,9,15,10], backgroundColor: '#10b981', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } } });
+      }
+      const mctx = document.getElementById('materialChart');
+      if (mctx && typeof Chart !== 'undefined') {
+        new Chart(mctx, { type: 'doughnut', data: { labels: ['Plastic','Paper','Glass','Metal','Organic'], datasets: [{ data: [45,25,15,10,5], backgroundColor: ['#10b981','#3b82f6','#06b6d4','#f59e0b','#8b5cf6'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } } } } });
+      }
+    }
+
+    function animateValue(id, start, end, duration, suffix = '') {
+      const obj = document.getElementById(id); if (!obj) return;
+      let st = null; const step = (ts) => { if (!st) st = ts; const p = Math.min((ts - st) / duration, 1); obj.innerHTML = Math.floor(p * (end - start) + start).toLocaleString() + suffix; if (p < 1) window.requestAnimationFrame(step); };
+      window.requestAnimationFrame(step);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      showSection('home');
+      setTimeout(() => { animateValue('hero-stat-1', 0, 2400, 2000); animateValue('hero-stat-2', 0, 15000, 2000); animateValue('hero-stat-3', 0, 85, 2000, 'T'); }, 500);
+    });
+  </script>
+</body>
+</html>
